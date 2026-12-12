@@ -113,6 +113,7 @@ with visible reasoning (the per-step tags), never as a promise.
 `chrome-devtools-protocol` `ffmpeg`
 
 ## Links
+- Live demo: https://xtractea.github.io/herroute-innovateher/
 - Source code: https://github.com/xtractea/herroute-innovateher
 - Demo video: *(upload `video/herroute-demo.mp4` to YouTube as unlisted, then
   paste the link here and into Devpost)*
