@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HerRoute — Safer routes home for women &amp; girls</title>
+<meta name="description" content="HerRoute plans walking routes that optimise for light, people and help nearby — not just distance — and adds a check-in timer for the trip home.">
+<style>
+:root{
+  --bg:#fff7f9; --surface:#ffffff; --ink:#2b1220; --muted:#7a5a6b;
+  --accent:#c2185b; --accent2:#7b1fa2; --teal:#00897b; --amber:#ef6c00;
+  --line:#f3d7e2; --chip:#fdeef4; --good:#2e7d32; --warn:#ef6c00; --bad:#c62828;
+  --shadow:0 10px 30px rgba(194,24,91,.12); --radius:18px; --fs:16px;
+}
+body.hc{--bg:#000;--surface:#111;--ink:#fff;--muted:#e8e8e8;--line:#666;--chip:#222;--accent:#ff80ab;--accent2:#ea80fc;--teal:#64ffda;--shadow:none}
+body.big{--fs:19px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);font-size:var(--fs);line-height:1.55}
+header{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;padding:28px 20px 22px}
+body.hc header{background:#000;border-bottom:3px solid var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{margin:0;font-size:2.1em;letter-spacing:.5px}
+.tagline{margin:6px 0 0;opacity:.95;font-size:1.05em;max-width:720px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.toolbar button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9em}
+.toolbar button[aria-pressed="true"]{background:#fff;color:var(--accent);font-weight:700}
+main{padding:22px 0 40px}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:18px}
+.card h2{margin:0 0 12px;font-size:1.15em}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92em}
+select,input[type=text],textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:1em}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-size:.92em}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:700;border-color:var(--accent)}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:12px 18px;font-size:1em;font-weight:700;cursor:pointer;width:100%;margin-top:16px}
+.btn.secondary{background:var(--teal)}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:.85em;color:var(--muted)}
+.stat{display:flex;gap:14px;align-items:center}
+.stat .big{white-space:nowrap;font-size:2.4em;font-weight:800;color:var(--accent);line-height:1}
+svg#map{width:100%;height:auto;display:block;background:linear-gradient(160deg,#fdf2f7,#eef7f5);border-radius:14px}
+body.hc svg#map{background:#000}
+.edge{stroke:#d8b7c6;stroke-width:5;stroke-linecap:round}
+body.hc .edge{stroke:#555}
+.edge.route{stroke:var(--accent);stroke-width:8}
+.edge.alt{stroke:var(--teal);stroke-width:6;stroke-dasharray:2 10}
+.node circle{fill:#fff;stroke:var(--accent2);stroke-width:2.5}
+body.hc .node circle{fill:#000}
+.node text{font-size:12.5px;fill:var(--ink);font-weight:600}
+.node .icon{font-size:15px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85em;color:var(--muted);margin-top:8px}
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.route-card{border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:var(--surface);text-align:left;color:var(--ink);font-size:1em;width:100%}
+.route-card[aria-pressed="true"]{border-color:var(--accent);box-shadow:var(--shadow)}
+.route-card h3{margin:0 0 4px;font-size:1em}
+.score{font-size:2em;font-weight:800;line-height:1.1}
+.bar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:3px 0 9px}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.bar-row{font-size:.85em;display:flex;justify-content:space-between}
+ol.steps{margin:0;padding-left:22px}
+ol.steps li{margin:8px 0}
+.tag{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 10px;font-size:.8em;margin-left:6px;color:var(--accent)}
+.tag.warn{color:var(--warn)} .tag.good{color:var(--good)}
+.timer{font-size:2.6em;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.timer.alert{color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.help a{display:block;text-align:center;padding:14px 8px;border-radius:14px;background:var(--chip);color:var(--ink);text-decoration:none;font-weight:700;border:1px solid var(--line)}
+.help a span{display:block;font-weight:400;font-size:.82em;color:var(--muted);margin-top:3px}
+ul.reports{margin:10px 0 0;padding-left:20px}
+footer{color:var(--muted);font-size:.85em;padding:0 0 34px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🛡️ HerRoute</h1>
+    <p class="tagline" data-i18n="tagline">Maps optimise for the fastest way home. HerRoute optimises for the safest — well-lit streets, people around, help nearby — then watches over the trip with a check-in timer.</p>
+    <div class="toolbar" role="group" aria-label="Display options">
+      <button id="langBtn" aria-pressed="false">繁體中文</button>
+      <button id="hcBtn" aria-pressed="false" data-i18n="contrast">High contrast</button>
+      <button id="bigBtn" aria-pressed="false" data-i18n="bigtext">Large text</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card stat">
+    <div class="big">1 in 3</div>
+    <p style="margin:0"><span data-i18n="stat">women worldwide have experienced physical and/or sexual violence in their lifetime (WHO, 2023 estimates). Feeling safe on the walk home should not depend on luck, memory, or taking the long way alone.</span>
+    <a href="https://www.who.int/news/item/09-03-2021-devastatingly-pervasive-1-in-3-women-globally-experience-violence/" target="_blank" rel="noopener">WHO</a></p>
+  </div>
+
+  <div class="grid">
+    <section>
+      <div class="card">
+        <h2 data-i18n="plan">1 · Plan a safer route</h2>
+        <label for="from" data-i18n="from">From</label>
+        <select id="from"></select>
+        <label for="to" data-i18n="to">To</label>
+        <select id="to"></select>
+        <label data-i18n="when">When are you travelling?</label>
+        <div class="seg" id="whenSeg" role="group">
+          <button data-when="day" aria-pressed="false" data-i18n="day">☀️ Day</button>
+          <button data-when="evening" aria-pressed="true" data-i18n="evening">🌆 Evening</button>
+          <button data-when="late" aria-pressed="false" data-i18n="late">🌙 Late night</button>
+        </div>
+        <label for="wLight"><span data-i18n="wLight">Street lighting matters</span> · <output id="wLightV">8</output>/10</label>
+        <input type="range" id="wLight" min="0" max="10" value="8">
+        <label for="wPeople"><span data-i18n="wPeople">People &amp; open shops matter</span> · <output id="wPeopleV">8</output>/10</label>
+        <input type="range" id="wPeople" min="0" max="10" value="8">
+        <label for="wSpeed"><span data-i18n="wSpeed">Getting there fast matters</span> · <output id="wSpeedV">4</output>/10</label>
+        <input type="range" id="wSpeed" min="0" max="10" value="4">
+        <button class="btn" id="planBtn" data-i18n="find">Find my safer route</button>
+        <p class="note" data-i18n="demoNote">Demo dataset: a sample neighbourhood with lighting, footfall, CCTV and open-business scores per street segment. The routing engine is real; production would plug in open city data.</p>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="checkin">2 · Check-in timer</h2>
+        <p class="note" style="margin-top:0" data-i18n="checkinNote">Start the timer when you set off. If you don't tap “I'm safe” in time, HerRoute escalates — in production it would message your chosen contact with your route. Nothing leaves this device in the demo.</p>
+        <div class="timer" id="timer" aria-live="polite">--:--</div>
+        <label for="eta"><span data-i18n="eta">Expected trip (minutes)</span></label>
+        <input type="range" id="eta" min="1" max="60" value="18">
+        <button class="btn secondary" id="startTimer" data-i18n="startTrip">▶ Start trip &amp; timer</button>
+        <button class="btn ghost" id="safeBtn" disabled data-i18n="imSafe">✓ I'm safe</button>
+        <p class="note" id="timerMsg" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="report">3 · Report a hazard</h2>
+        <label for="repWhere" data-i18n="repWhere">Where?</label>
+        <select id="repWhere"></select>
+        <label for="repWhat" data-i18n="repWhat">What did you see?</label>
+        <select id="repWhat">
+          <option value="light" data-i18n="rLight">Broken street light</option>
+          <option value="isolated" data-i18n="rIso">Isolated / no people around</option>
+          <option value="harassment" data-i18n="rHar">Harassment hotspot</option>
+          <option value="blocked" data-i18n="rBlock">Blocked pavement / detour</option>
+        </select>
+        <button class="btn" id="repBtn" data-i18n="repBtn">Add report (saved on this device)</button>
+        <p class="note" data-i18n="repNote">Reports immediately lower that area's safety score in your next route — community knowledge, no account needed.</p>
+        <ul class="reports" id="repList"></ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2 data-i18n="mapTitle">Neighbourhood map</h2>
+        <svg id="map" viewBox="0 0 640 460" role="img" aria-label="Stylised neighbourhood map with the chosen route highlighted"></svg>
+        <div class="legend">
+          <span>━━ <span data-i18n="legChosen">chosen route</span></span>
+          <span>┅┅ <span data-i18n="legAlt">fastest alternative</span></span>
+          <span>⚠️ <span data-i18n="legRep">your hazard report</span></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="compare">Compare your options</h2>
+        <div class="routes" id="routeCards"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="steps">Step-by-step</h2>
+        <ol class="steps" id="steps"></ol>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="help">If you need help now</h2>
+        <div class="help">
+          <a href="tel:110">📞 110<span data-i18n="h110">Police (Taiwan)</span></a>
+          <a href="tel:113">📞 113<span data-i18n="h113">Protection hotline (Taiwan, 24h)</span></a>
+          <a href="tel:112">📞 112<span data-i18n="h112">Emergency (most countries)</span></a>
+          <a href="https://www.unwomen.org/en/what-we-do/ending-violence-against-women" target="_blank" rel="noopener">🌐 UN Women<span data-i18n="hUn">Ending violence against women</span></a>
+        </div>
+        <p class="note" data-i18n="helpNote">HerRoute never replaces emergency services. If you are in immediate danger, call your local emergency number first.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>HerRoute · InnovateHER Hackathon (Safety &amp; Accessibility track) · Built with vanilla HTML/CSS/JS — no accounts, no tracking, no paid APIs. Route scores are guidance, not a guarantee of safety.</p>
+</footer>
+
+<script>
+"use strict";
+/* ---------- Demo neighbourhood graph ----------
+   Each street segment carries safety attributes (0–10):
+   light = street lighting, people = footfall & open businesses,
+   help = CCTV / staffed places nearby. minutes = walking time. */
+const NODES = {
+  school:  {x:80,  y:70,  icon:"🎓", en:"Girls' School",   zh:"女子學校"},
+  library: {x:250, y:55,  icon:"📚", en:"Library",         zh:"圖書館"},
+  mrt:     {x:440, y:70,  icon:"🚇", en:"MRT Station",     zh:"捷運站"},
+  clinic:  {x:590, y:140, icon:"🏥", en:"Clinic",          zh:"診所"},
+  park:    {x:110, y:220, icon:"🌳", en:"Riverside Park",  zh:"河濱公園"},
+  market:  {x:300, y:200, icon:"🛍️", en:"Night Market",    zh:"夜市"},
+  bus:     {x:480, y:230, icon:"🚌", en:"Bus Terminal",    zh:"公車總站"},
+  underpass:{x:190,y:330, icon:"🌉", en:"Underpass",       zh:"地下道"},
+  mall:    {x:380, y:350, icon:"🏬", en:"Shopping Mall",   zh:"購物中心"},
+  home:    {x:560, y:390, icon:"🏠", en:"Home",            zh:"住家"},
+  dorm:    {x:90,  y:410, icon:"🛏️", en:"Student Dorm",    zh:"學生宿舍"},
+};
+const EDGES = [
+  ["school","library", 8, 9,8,8], ["library","mrt", 9, 9,9,9], ["mrt","clinic", 7, 8,7,8],
+  ["school","park",    7, 5,4,3], ["library","market",8, 9,9,8], ["mrt","bus",   8, 8,8,8],
+  ["clinic","bus",     6, 7,6,7], ["park","market",  9, 6,6,5], ["market","bus", 8, 10,10,9],
+  ["park","underpass", 6, 3,2,2], ["market","mall",  8, 9,9,9], ["bus","home",   9, 6,5,5],
+  ["underpass","mall", 9, 4,3,3], ["mall","home",    8, 8,7,8], ["underpass","dorm",7,4,3,2],
+  ["dorm","mall",     12, 7,6,6], ["park","dorm",   10, 4,3,3], ["clinic","home",12, 5,4,4],
+];
+let lang = "en", when = "evening", chosen = null, alternatives = [];
+const $ = id => document.getElementById(id);
+const name = id => NODES[id][lang];
+
+/* Hazard reports (localStorage) penalise nearby segments. */
+const loadReports = () => { try { return JSON.parse(localStorage.getItem("herroute-reports")||"[]"); } catch(e){ return []; } };
+let reports = loadReports();
+
+function edgeAttrs(e){
+  let [a,b,min,light,people,help] = e;
+  if (when==="evening"){ light-=0.5; people-=1; }
+  if (when==="late"){ light-=1.5; people-=3.5; help-=1; }
+  const pen = reports.filter(r=>r.where===a||r.where===b).length;
+  return {a,b,min,light:Math.max(0,light-pen),people:Math.max(0,people-pen),help:Math.max(0,help-pen*0.5)};
+}
+function safetyOf(at){ return (at.light*0.4 + at.people*0.4 + at.help*0.2) * 10; } // 0–100
+
+/* Dijkstra where cost trades minutes against safety by user weights. */
+function route(from,to,w){
+  const adj={}; Object.keys(NODES).forEach(n=>adj[n]=[]);
+  EDGES.map(edgeAttrs).forEach(at=>{
+    const risk = (100-safetyOf(at))/100;                       // 0 safe … 1 risky
+    const cost = at.min*(0.4 + w.speed/10) + risk*at.min*(w.light+w.people)/4;
+    adj[at.a].push({to:at.b,cost,at}); adj[at.b].push({to:at.a,cost,at});
+  });
+  const dist={},prev={}; Object.keys(NODES).forEach(n=>dist[n]=Infinity); dist[from]=0;
+  const pq=[[0,from]];
+  while(pq.length){
+    pq.sort((x,y)=>x[0]-y[0]); const [d,u]=pq.shift();
+    if(d>dist[u]) continue; if(u===to) break;
+    for(const e of adj[u]){ const nd=d+e.cost;
+      if(nd<dist[e.to]){ dist[e.to]=nd; prev[e.to]={from:u,at:e.at}; pq.push([nd,e.to]); } }
+  }
+  if(dist[to]===Infinity) return null;
+  const path=[to], segs=[]; let cur=to;
+  while(cur!==from){ segs.unshift(prev[cur].at); cur=prev[cur].from; path.unshift(cur); }
+  const mins = segs.reduce((s,x)=>s+x.min,0);
+  const wavg = k => segs.reduce((s,x)=>s+x[k]*x.min,0)/mins;
+  return {path,segs,mins:Math.round(mins),
+    score:Math.round(segs.reduce((s,x)=>s+safetyOf(x)*x.min,0)/mins),
+    light:wavg("light")*10, people:wavg("people")*10, help:wavg("help")*10};
+}
+
+const T = {
+  en:{yours:"⭐ Your safer route",fastest:"⚡ Fastest route",safest:"🛡️ Safest possible",
+      safety:"Safety score",mins:"min",lighting:"Lighting",people:"People & shops",helpNear:"Help nearby",
+      walk:"Walk",toWord:"→",wellLit:"well-lit",busy:"busy & open",cctv:"CCTV / staffed",
+      dim:"dim stretch — stay alert",quiet:"quiet stretch — stay alert",
+      same:"Pick two different places.",arrive:"Arrive at"},
+  zh:{yours:"⭐ 你的安全路線",fastest:"⚡ 最快路線",safest:"🛡️ 最安全路線",
+      safety:"安全分數",mins:"分鐘",lighting:"照明",people:"人潮與店家",helpNear:"附近救援",
+      walk:"步行",toWord:"→",wellLit:"照明良好",busy:"人多店家開",cctv:"監視器／有人值守",
+      dim:"照明較暗，請留意",quiet:"人少路段，請留意",
+      same:"請選擇兩個不同的地點。",arrive:"抵達"}
+};
+const scoreColor = s => s>=70 ? "var(--good)" : s>=50 ? "var(--warn)" : "var(--bad)";
+
+function plan(){
+  const from=$("from").value, to=$("to").value, t=T[lang];
+  if(from===to){ $("steps").innerHTML="<li>"+t.same+"</li>"; return; }
+  const w={light:+$("wLight").value, people:+$("wPeople").value, speed:+$("wSpeed").value};
+  const mine=route(from,to,w), fast=route(from,to,{light:0,people:0,speed:10}),
+        safe=route(from,to,{light:10,people:10,speed:0});
+  alternatives=[{label:t.yours,r:mine},{label:t.fastest,r:fast},{label:t.safest,r:safe}]
+    .filter((x,i,a)=>x.r && a.findIndex(y=>y.r && y.r.path.join()===x.r.path.join())===i);
+  chosen=alternatives[0];
+  $("eta").value=Math.min(60,Math.max(1,mine.mins));
+  render();
+}
+function render(){
+  const t=T[lang];
+  $("routeCards").innerHTML = alternatives.map((x,i)=>`
+    <button class="route-card" data-i="${i}" aria-pressed="${x===chosen}">
+      <h3>${x.label}</h3>
+      <div class="score" style="color:${scoreColor(x.r.score)}">${x.r.score}<span style="font-size:.42em;color:var(--muted)">/100 ${t.safety}</span></div>
+      <div>🚶 ${x.r.mins} ${t.mins} · ${x.r.path.map(name).join(" → ")}</div>
+      ${[["lighting",x.r.light],["people",x.r.people],["helpNear",x.r.help]].map(([k,v])=>`
+        <div class="bar-row"><span>${t[k]}</span><span>${Math.round(v)}</span></div>
+        <div class="bar"><i style="width:${v}%"></i></div>`).join("")}
+    </button>`).join("");
+  document.querySelectorAll(".route-card").forEach(c=>c.onclick=()=>{chosen=alternatives[+c.dataset.i];render();});
+  const r=chosen.r;
+  $("steps").innerHTML = r.segs.map((s,i)=>{
+    const tags=[];
+    if(s.light>=7) tags.push(`<span class="tag good">💡 ${t.wellLit}</span>`);
+    if(s.people>=7) tags.push(`<span class="tag good">👥 ${t.busy}</span>`);
+    if(s.help>=7) tags.push(`<span class="tag good">📷 ${t.cctv}</span>`);
+    if(s.light<5) tags.push(`<span class="tag warn">⚠️ ${t.dim}</span>`);
+    if(s.people<4) tags.push(`<span class="tag warn">⚠️ ${t.quiet}</span>`);
+    return `<li>${t.walk} ${s.min} ${t.mins}: <b>${name(r.path[i])}</b> ${t.toWord} <b>${name(r.path[i+1])}</b>${tags.join("")}</li>`;
+  }).join("") + `<li>🏁 ${t.arrive} <b>${name(r.path[r.path.length-1])}</b> — ${r.mins} ${t.mins}, ${t.safety} ${r.score}/100.</li>`;
+  drawMap();
+}
+function drawMap(){
+  const inRoute=(e,r)=>r && r.segs.some(s=>(s.a===e[0]&&s.b===e[1])||(s.a===e[1]&&s.b===e[0]));
+  const fast=alternatives.find(x=>x!==chosen);
+  let svg = EDGES.map(e=>{
+    const A=NODES[e[0]],B=NODES[e[1]];
+    const cls = inRoute(e,chosen.r) ? "edge route" : (fast&&inRoute(e,fast.r) ? "edge alt" : "edge");
+    return `<line class="${cls}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;
+  }).join("");
+  svg += Object.entries(NODES).map(([id,n])=>`
+    <g class="node"><circle cx="${n.x}" cy="${n.y}" r="17"/>
+    <text class="icon" x="${n.x}" y="${n.y+5}" text-anchor="middle">${n.icon}</text>
+    <text x="${n.x}" y="${n.y+34}" text-anchor="middle">${n[lang]}</text>
+    ${reports.some(r=>r.where===id)?`<text x="${n.x+16}" y="${n.y-12}">⚠️</text>`:""}</g>`).join("");
+  $("map").innerHTML=svg;
+}
+
+/* ---------- Check-in timer ---------- */
+let timerId=null, deadline=0;
+function tick(){
+  const left=Math.max(0,Math.round((deadline-Date.now())/1000));
+  $("timer").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+  if(left<=0){ clearInterval(timerId); timerId=null; $("timer").classList.add("alert");
+    $("timerMsg").textContent = lang==="zh"
+      ? "⏰ 已超過預計時間且尚未回報安全。正式版此時會通知你指定的聯絡人並附上路線；若你有危險，請撥 110／113。"
+      : "⏰ Overdue and not checked in. In production this alerts your chosen contact with your route. If you are in danger, call 110 / 113 / 112 now.";
+    $("safeBtn").disabled=true; }
+}
+$("startTimer").onclick=()=>{
+  deadline=Date.now()+ (+$("eta").value)*60000;
+  $("timer").classList.remove("alert"); $("safeBtn").disabled=false;
+  $("timerMsg").textContent = lang==="zh" ? "計時中 — 抵達後請按「我安全到達了」。" : "Timer running — tap “I'm safe” when you arrive.";
+  clearInterval(timerId); tick(); timerId=setInterval(tick,500);
+};
+$("safeBtn").onclick=()=>{
+  clearInterval(timerId); timerId=null; $("timer").textContent="✓"; $("safeBtn").disabled=true;
+  $("timerMsg").textContent = lang==="zh" ? "太好了，已回報安全。💜" : "Checked in safe. Take care. 💜";
+};
+
+/* ---------- Hazard reports ---------- */
+function renderReports(){
+  const what={light:"💡",isolated:"🌑",harassment:"🚨",blocked:"🚧"};
+  $("repList").innerHTML=reports.map(r=>`<li>${what[r.what]||"⚠️"} ${name(r.where)} · ${new Date(r.at).toLocaleString()}</li>`).join("");
+}
+$("repBtn").onclick=()=>{
+  reports.push({where:$("repWhere").value, what:$("repWhat").value, at:Date.now()});
+  localStorage.setItem("herroute-reports", JSON.stringify(reports));
+  renderReports(); plan();
+};
+
+/* ---------- i18n & accessibility ---------- */
+const I18N={
+ tagline:["Maps optimise for the fastest way home. HerRoute optimises for the safest — well-lit streets, people around, help nearby — then watches over the trip with a check-in timer.","地圖只算最快的路，HerRoute 算最安全的路——照明好、人多、附近有人能幫忙——再用回報計時器守護整段路程。"],
+ contrast:["High contrast","高對比"], bigtext:["Large text","大字體"],
+ stat:["women worldwide have experienced physical and/or sexual violence in their lifetime (WHO, 2023 estimates). Feeling safe on the walk home should not depend on luck, memory, or taking the long way alone.","的女性一生中曾遭受肢體和／或性暴力（WHO 2023 年估計）。走路回家能不能安心，不該靠運氣、靠記憶，或靠一個人繞遠路。"],
+ plan:["1 · Plan a safer route","1 · 規劃安全路線"], from:["From","出發地"], to:["To","目的地"],
+ when:["When are you travelling?","什麼時候出發？"], day:["☀️ Day","☀️ 白天"], evening:["🌆 Evening","🌆 傍晚"], late:["🌙 Late night","🌙 深夜"],
+ wLight:["Street lighting matters","重視街道照明"], wPeople:["People & open shops matter","重視人潮與營業店家"], wSpeed:["Getting there fast matters","重視速度"],
+ find:["Find my safer route","找我的安全路線"],
+ demoNote:["Demo dataset: a sample neighbourhood with lighting, footfall, CCTV and open-business scores per street segment. The routing engine is real; production would plug in open city data.","示範資料：範例社區，每段街道有照明、人潮、監視器與營業店家分數。路線引擎是真的；正式版會串接城市開放資料。"],
+ checkin:["2 · Check-in timer","2 · 安全回報計時器"],
+ checkinNote:["Start the timer when you set off. If you don't tap “I'm safe” in time, HerRoute escalates — in production it would message your chosen contact with your route. Nothing leaves this device in the demo.","出發時啟動計時器。若未在時間內按「我安全到達了」，HerRoute 會升級提醒——正式版會把路線傳給你指定的聯絡人。示範版資料不離開這台裝置。"],
+ eta:["Expected trip (minutes)","預計路程（分鐘）"], startTrip:["▶ Start trip & timer","▶ 出發並開始計時"], imSafe:["✓ I'm safe","✓ 我安全到達了"],
+ report:["3 · Report a hazard","3 · 回報危險點"], repWhere:["Where?","地點"], repWhat:["What did you see?","你看到了什麼？"],
+ rLight:["Broken street light","路燈故障"], rIso:["Isolated / no people around","偏僻／周圍沒人"], rHar:["Harassment hotspot","騷擾熱點"], rBlock:["Blocked pavement / detour","人行道受阻／需繞路"],
+ repBtn:["Add report (saved on this device)","送出回報（存在這台裝置）"],
+ repNote:["Reports immediately lower that area's safety score in your next route — community knowledge, no account needed.","回報會立即降低該區在下一次路線中的安全分數——社群互助，不需註冊帳號。"],
+ mapTitle:["Neighbourhood map","社區地圖"], legChosen:["chosen route","已選路線"], legAlt:["fastest alternative","最快替代路線"], legRep:["your hazard report","你的危險回報"],
+ compare:["Compare your options","比較你的選項"], steps:["Step-by-step","逐步指引"],
+ help:["If you need help now","現在就需要幫助"], h110:["Police (Taiwan)","警察（台灣）"], h113:["Protection hotline (Taiwan, 24h)","保護專線（台灣，24 小時）"],
+ h112:["Emergency (most countries)","緊急電話（多數國家）"], hUn:["Ending violence against women","終止對婦女的暴力"],
+ helpNote:["HerRoute never replaces emergency services. If you are in immediate danger, call your local emergency number first.","HerRoute 不能取代緊急救援。若你正處於立即危險，請先撥打當地緊急電話。"]
+};
+function setLang(l){
+  lang=l; document.documentElement.lang = l==="zh" ? "zh-Hant" : "en";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ const k=el.dataset.i18n; if(I18N[k]) el.textContent=I18N[k][l==="zh"?1:0]; });
+  $("langBtn").textContent = l==="zh" ? "English" : "繁體中文";
+  fillSelects(); renderReports(); plan();
+}
+function fillSelects(){
+  const opts=sel=>Object.keys(NODES).map(id=>`<option value="${id}">${NODES[id].icon} ${name(id)}</option>`).join("");
+  const f=$("from").value||"school", t=$("to").value||"home", r=$("repWhere").value||"underpass";
+  $("from").innerHTML=opts(); $("to").innerHTML=opts(); $("repWhere").innerHTML=opts();
+  $("from").value=f; $("to").value=t; $("repWhere").value=r;
+}
+$("langBtn").onclick=()=>setLang(lang==="en"?"zh":"en");
+$("hcBtn").onclick=e=>{document.body.classList.toggle("hc");e.target.setAttribute("aria-pressed",document.body.classList.contains("hc"));};
+$("bigBtn").onclick=e=>{document.body.classList.toggle("big");e.target.setAttribute("aria-pressed",document.body.classList.contains("big"));};
+$("whenSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  when=b.dataset.when;
+  $("whenSeg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  plan();
+});
+["wLight","wPeople","wSpeed"].forEach(id=>$(id).oninput=()=>{$(id+"V").textContent=$(id).value; plan();});
+$("from").onchange=plan; $("to").onchange=plan; $("planBtn").onclick=plan;
+
+fillSelects(); renderReports(); plan();
+</script>
+</body>
+</html>
